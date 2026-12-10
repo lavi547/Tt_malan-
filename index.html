@@ -1,0 +1,532 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>תת מאלן אגף לוגיסטיקה</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;600;800&display=swap">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jsbarcode/3.11.6/JsBarcode.all.min.js"></script>
+<style>
+:root{--bg:#e6e3dc;--card:#f7f5f0;--ink:#1c2a33;--mute:#5d6a72;--line:#c9c5bb;--sig:#f2b705;--sigink:#1c1500;--ok:#1f6b45;--bad:#a3261c;--white:#fff;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#161d22;--card:#212b32;--ink:#eceae4;--mute:#9aa7af;--line:#35434c;--ok:#5fcf93;--bad:#ff8a7e}}
+:root[data-theme="dark"]{--bg:#161d22;--card:#212b32;--ink:#eceae4;--mute:#9aa7af;--line:#35434c;--ok:#5fcf93;--bad:#ff8a7e}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.5 Heebo,system-ui,sans-serif}
+main{max-width:640px;margin:0 auto;padding:16px 14px 80px}
+header{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin-bottom:12px}
+h1{font-size:22px;font-weight:800;margin:0}
+.sum{color:var(--mute);font-size:14px}
+nav{display:flex;gap:4px;border-bottom:2px solid var(--ink);margin-bottom:16px}
+nav button{flex:1;padding:10px 4px;background:none;border:0;border-bottom:4px solid transparent;margin-bottom:-2px;font:600 15px Heebo,sans-serif;color:var(--mute);cursor:pointer}
+nav button[aria-selected=true]{color:var(--ink);border-bottom-color:var(--sig)}
+button,input{font-family:inherit}
+input{width:100%;padding:12px;font-size:17px;border:2px solid var(--line);background:var(--card);color:var(--ink);border-radius:4px}
+input:focus-visible,button:focus-visible{outline:3px solid var(--sig);outline-offset:2px}
+.btn{padding:11px 16px;font:600 15px Heebo,sans-serif;border:2px solid var(--ink);background:var(--card);color:var(--ink);border-radius:4px;cursor:pointer}
+.btn.pri{background:var(--sig);color:var(--sigink);border-color:var(--sig)}
+.btn.bad{color:var(--bad);border-color:var(--bad)}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+.scanbox{display:flex;gap:8px}
+.scanbox input{flex:1}
+video{width:100%;max-height:260px;margin-top:10px;background:#000;border-radius:4px;object-fit:cover}
+.card{background:var(--card);border:2px solid var(--ink);border-radius:4px;margin-top:16px;overflow:hidden}
+.loc{background:var(--sig);color:var(--sigink);padding:14px 16px}
+.loc small{display:block;font-weight:600;font-size:14px}
+.loc strong{display:block;font-size:30px;line-height:1.2;font-weight:800;word-break:break-word}
+.loc.none{background:var(--line);color:var(--mute)}
+.body{padding:14px 16px}
+.body h2{margin:0 0 10px;font-size:24px;font-weight:800}
+dl{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:0 0 14px}
+dt{font-size:13px;color:var(--mute)}
+dd{margin:0;font-size:22px;font-weight:600}
+.qty{display:flex;align-items:center;gap:10px}
+.qty button{width:40px;height:40px;font-size:22px;padding:0}
+.bcbox{background:var(--white);padding:10px;border-radius:4px;text-align:center;margin-bottom:14px;direction:ltr}
+.bcbox svg{max-width:100%;height:auto}
+.item{display:flex;justify-content:space-between;gap:10px;width:100%;text-align:right;padding:12px 4px;border:0;border-bottom:1px solid var(--line);background:none;color:var(--ink);font:inherit;cursor:pointer}
+.item b{display:block}.item span{color:var(--mute);font-size:14px}
+.item .l{text-align:left;white-space:nowrap}
+label{display:block;font-weight:600;font-size:14px;margin:12px 0 4px}
+.hint{color:var(--mute);font-size:13px;margin-top:4px}
+.empty{padding:30px 10px;text-align:center;color:var(--mute)}
+.labels{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px;margin-top:12px}
+.lab{background:var(--white);color:#111;border:1px solid #999;padding:8px;text-align:center;break-inside:avoid;direction:rtl}
+.lab svg{max-width:100%;height:auto;direction:ltr}
+.lab b{display:block;font-size:14px}.lab span{font-size:13px}
+#toast{position:fixed;inset-inline:14px;bottom:calc(16px + env(safe-area-inset-bottom,0px));background:var(--ink);color:var(--bg);padding:12px 14px;border-radius:4px;text-align:center;font-weight:600;display:none;z-index:5}
+@media print{header,nav,.noprint,#toast{display:none!important}body{background:#fff}.card,.lab{border-color:#999}}
+</style>
+</head>
+<body>
+<main>
+<header><h1>תת מאלן אגף לוגיסטיקה</h1><div class="sum" id="sum"></div></header>
+<div class="sum noprint" id="who" style="margin:-6px 0 10px"></div>
+<nav>
+<button data-t="scan">סריקה</button><button data-t="list">מלאי</button><button data-t="add">הוספה</button><button data-t="labels">תוויות</button><button data-t="users" id="navusers" hidden>משתמשים</button>
+</nav>
+<div id="app"></div>
+</main>
+<div id="toast" role="status"></div>
+<script>
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const LS='warehouse-items-v1';
+let me=null,token=null,items={},db=null,tab='scan',shown=null,editing=null,confirmDel=null,stream=null,camTimer=null,filter='';
+const money=n=>'₪'+(Number(n)||0).toLocaleString('he-IL',{maximumFractionDigits:2});
+const clean=s=>String(s||'').trim().replace(/[\/\s]+/g,'-');
+function toast(m){const t=$('#toast');t.textContent=m;t.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>t.style.display='none',2600)}
+async function api(path,opt={}){
+  const r=await fetch('/api/'+path,{...opt,headers:{'content-type':'application/json',...(token?{authorization:'Bearer '+token}:{})}});
+  const d=await r.json().catch(()=>({}));
+  if(r.status===401&&path!=='login'){logout(true);throw new Error('החיבור פג, התחבר שוב')}
+  if(!r.ok)throw new Error(d.error||'שגיאה');
+  return d;
+}
+async function refresh(){const d=await api('items');items={};d.items.forEach(i=>items[i.code]=i)}
+async function put(it){items[it.code]=it;try{await api('items',{method:'POST',body:JSON.stringify(it)})}catch(e){toast(e.message);await refresh().catch(()=>{})}}
+async function del(c){delete items[c];try{await api('items/'+encodeURIComponent(c),{method:'DELETE'})}catch(e){toast(e.message);await refresh().catch(()=>{})}}
+function genCode(){let c;do{c=String(Math.floor(1e7+Math.random()*9e7))}while(items[c]);return c}
+const list=()=>Object.values(items).filter(i=>!i.kind).sort((a,b)=>a.name.localeCompare(b.name,'he'));
+const places=()=>Object.values(items).filter(i=>i.kind).sort((a,b)=>a.name.localeCompare(b.name,'he'));
+
+function drawBarcodes(){
+  document.querySelectorAll('svg[data-bc]').forEach(s=>{
+    try{JsBarcode(s,s.dataset.bc,{format:'CODE128',displayValue:true,height:s.dataset.h||55,margin:0,fontSize:14,background:'transparent',lineColor:'#111'})}catch(e){s.replaceWith(document.createTextNode(s.dataset.bc))}
+  });
+}
+function summary(){
+  const l=list(),v=l.reduce((a,i)=>a+i.cost*i.qty,0);
+  $('#sum').textContent=l.length?l.length+' פריטים · שווי '+money(v):'';
+}
+function setTab(t){stopCam();tab=t;confirmDel=null;if(t!=='add')editing=null;render()}
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>setTab(b.dataset.t));
+
+function render(){
+  document.querySelector('nav').style.display=me?'flex':'none';
+  $('#navusers').hidden=!(me&&me.role==='manager');
+  $('#who').innerHTML=me?`מחובר: <b>${esc(me.name)}</b> · <button class="btn" id="out" style="padding:2px 10px;font-size:13px">יציאה</button>`:'';
+  if(me)$('#out').onclick=()=>logout();
+  if(!me){renderLogin();return}
+  document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-selected',b.dataset.t===tab));
+  summary();
+  const a=$('#app');
+  if(tab==='scan'){
+    a.innerHTML=`<div class="scanbox"><input id="q" placeholder="סרוק או הקלד ברקוד / שם פריט" autocomplete="off" enterkeyhint="search"><button class="btn pri" id="go">חפש</button></div>
+    <div class="row" style="margin-top:8px"><button class="btn" id="cam">סריקה במצלמה</button></div><video id="vid" playsinline muted hidden></video><div id="res"></div>
+    <p class="hint">יש לך סורק ברקוד? הוא מקליד את המספר לבד – פשוט לחץ על השדה וסרוק.</p>`;
+    $('#go').onclick=()=>lookup($('#q').value);
+    $('#q').onkeydown=e=>{if(e.key==='Enter')lookup(e.target.value)};
+    $('#cam').onclick=()=>startCam();
+    showResult();
+    if(!shown)$('#q').focus();
+  }else if(tab==='list'){
+    const l=list().filter(i=>!filter||(i.name+i.code+i.loc).toLowerCase().includes(filter.toLowerCase()));
+    a.innerHTML=`<input id="flt" placeholder="סינון לפי שם, ברקוד או מיקום" value="${esc(filter)}">`+
+    (l.length?l.map(i=>`<button class="item" data-c="${esc(i.code)}"><div><b>${esc(i.name)}</b><span>${esc(i.loc||'ללא מיקום')}</span></div><div class="l"><b>${money(i.cost)}</b><span>כמות ${i.qty}</span></div></button>`).join(''):`<div class="empty">${Object.keys(items).length?'אין תוצאות':'המחסן ריק. הוסף את הפריט הראשון בלשונית "הוספה".'}</div>`);
+    $('#flt').oninput=e=>{filter=e.target.value;const p=e.target.selectionStart;render();const f=$('#flt');f.focus();f.setSelectionRange(p,p)};
+    a.querySelectorAll('.item').forEach(b=>b.onclick=()=>{shown={type:'one',code:b.dataset.c};setTab('scan')});
+  }else if(tab==='add'){renderForm()}else if(tab==='users'){renderUsers()}
+  else{
+    const l=list();const pl=places();const bx=[...new Map([...l.filter(i=>i.boxCode).map(i=>[i.boxCode,'ארגז']),...pl.filter(p=>p.kind==='box').map(p=>[p.code,p.name])]).entries()];const sh=[...new Map([...l.filter(i=>i.locCode).map(i=>[i.locCode,i.loc]),...pl.filter(p=>p.kind==='shelf').map(p=>[p.code,p.name])]).entries()];
+    a.innerHTML=l.length||pl.length?`<p class="hint noprint">להדפסה: תפריט הארטיפקט ← Export ← PDF, ואז הדפס והדבק על המדפים והפריטים.</p><div class="labels">`+l.map(i=>`<div class="lab"><b>${esc(i.name)}</b><svg data-bc="${esc(i.code)}" data-h="45"></svg><span>${esc(i.loc||'')}</span></div>`).join('')+'</div>'+(sh.length?'<h2 style="margin:18px 0 0">תוויות מדפים</h2><div class="labels">'+sh.map(([c,n])=>`<div class="lab"><b>${esc(n||c)}</b><svg data-bc="${esc(c)}" data-h="45"></svg></div>`).join('')+'</div>':'')+(bx.length?'<h2 style="margin:18px 0 0">תוויות ארגזים</h2><div class="labels">'+bx.map(([c,n])=>`<div class="lab"><b>${esc(n)}</b><svg data-bc="${esc(c)}" data-h="45"></svg></div>`).join('')+'</div>':''):'<div class="empty">אין עדיין פריטים להדפסת תוויות.</div>';
+  }
+  drawBarcodes();
+}
+
+function lookup(raw){
+  const q=String(raw||'').trim();if(!q)return;
+  const code=clean(q);
+  const onShelf=list().filter(i=>i.locCode===code),inBox=list().filter(i=>i.boxCode===code);
+  if(items[code]){shown={type:items[code].kind?'place':'one',code}}
+  else if(onShelf.length){shown={type:'many',list:onShelf.map(i=>i.code),shelf:onShelf[0].loc||code}}
+  else if(inBox.length){shown={type:'many',list:inBox.map(i=>i.code),shelf:'ארגז '+code,kind:'ארגז'}}
+  else{
+    const m=list().filter(i=>i.name.toLowerCase().includes(q.toLowerCase())||i.code.includes(code));
+    shown=m.length===1?{type:'one',code:m[0].code}:m.length?{type:'many',list:m.map(i=>i.code)}:{type:'none',q:code};
+  }
+  confirmDel=null;showResult();
+  if(shown.type==='one'){const q2=$('#q');if(q2){q2.value='';}}
+}
+function showResult(){
+  const r=$('#res');if(!r)return;
+  if(!shown){r.innerHTML='';return}
+  if(shown.type==='none'){
+    r.innerHTML=`<div class="card"><div class="loc none"><small>לא נמצא</small><strong dir="ltr" style="text-align:right">${esc(shown.q)}</strong></div><div class="body"><p style="margin-top:0">הברקוד הזה עוד לא רשום במחסן.</p><div class="row"><button class="btn pri" data-k="item">הוסף כפריט</button><button class="btn" data-k="shelf">הוסף כמדף</button><button class="btn" data-k="box">הוסף כארגז</button></div></div></div>`;
+    r.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{addKind=b.dataset.k;editing={code:shown.q,isNew:true};setTab('add')});
+    return;
+  }
+  if(shown.type==='many'){
+    r.innerHTML='<div class="card">'+(shown.shelf?`<div class="loc"><small>${shown.kind==='ארגז'?'בארגז הזה':'על המדף הזה'}</small><strong>${esc(shown.shelf)}</strong></div>`:'')+'<div class="body">'+shown.list.filter(c=>items[c]).map(c=>`<button class="item" data-c="${esc(c)}"><div><b>${esc(items[c].name)}</b><span>${esc(items[c].loc||'ללא מיקום')}</span></div></button>`).join('')+'</div></div>';
+    r.querySelectorAll('.item').forEach(b=>b.onclick=()=>{shown={type:'one',code:b.dataset.c};showResult()});
+    return;
+  }
+if(shown.type==='place'){
+    const p=items[shown.code];if(!p){shown=null;r.innerHTML='';return}
+    const inside=list().filter(i=>(p.kind==='shelf'?i.locCode:i.boxCode)===p.code);
+    const boxes=p.kind==='shelf'?places().filter(b=>b.kind==='box'&&b.shelf===p.code):[];
+    const on=p.kind==='box'&&p.shelf?items[p.shelf]:null;
+    r.innerHTML=`<article class="card"><div class="loc"><small>${p.kind==='shelf'?'מדף':'ארגז'}</small><strong>${esc(p.name)}</strong>${on?`<small>נמצא על: ${esc(on.name)}</small>`:''}</div><div class="body">
+    <div class="bcbox"><svg data-bc="${esc(p.code)}"></svg></div>
+    <h3 style="margin:0">${inside.length?'פריטים ('+inside.length+')':'אין עדיין פריטים'}</h3>`+
+    inside.map(i=>`<button class="item" data-c="${esc(i.code)}"><div><b>${esc(i.name)}</b><span>כמות ${i.qty}</span></div></button>`).join('')+
+    (boxes.length?'<h3 style="margin:14px 0 0">ארגזים על המדף</h3>'+boxes.map(b=>`<button class="item" data-c="${esc(b.code)}"><div><b>${esc(b.name)}</b></div></button>`).join(''):'')+
+    `<div class="row" style="margin-top:12px"><button class="btn" id="ed">עריכה</button><button class="btn bad" id="rm">${confirmDel===p.code?'לחץ שוב למחיקה':'מחיקה'}</button></div></div></article>`;
+    r.querySelectorAll('.item').forEach(b=>b.onclick=()=>{shown={type:items[b.dataset.c].kind?'place':'one',code:b.dataset.c};showResult()});
+    $('#ed').onclick=()=>{editing={...p,orig:p.code};setTab('add')};
+    $('#rm').onclick=async()=>{if(confirmDel!==p.code){confirmDel=p.code;showResult();return}confirmDel=null;await del(p.code);shown=null;summary();showResult();toast('נמחק')};
+    drawBarcodes();return;
+  }
+  const i=items[shown.code];
+  if(!i){shown=null;r.innerHTML='';return}
+  r.innerHTML=`<article class="card"><div class="loc"><small>איפה זה אמור להיות</small><strong>${esc(i.loc||'לא הוגדר מיקום')}</strong>${i.locCode?`<small>ברקוד מדף: ${esc(i.locCode)}</small>`:''}${i.boxCode?`<small>ברקוד ארגז: ${esc(i.boxCode)}</small>`:''}</div>
+  <div class="body"><h2>${esc(i.name)}</h2>
+  <dl><div><dt>עלות ליחידה</dt><dd>${money(i.cost)}</dd></div><div><dt>כמות במלאי</dt><dd class="qty"><button class="btn" data-d="1" aria-label="הוסף יחידה">+</button><span>${i.qty}</span><button class="btn" data-d="-1" aria-label="הורד יחידה">−</button></dd></div></dl>
+  <div class="bcbox"><svg data-bc="${esc(i.code)}"></svg></div>
+  <div class="row"><button class="btn" id="ed">עריכה</button><button class="btn bad" id="rm">${confirmDel===i.code?'לחץ שוב למחיקה':'מחיקה'}</button></div></div></article>`;
+  r.querySelectorAll('[data-d]').forEach(b=>b.onclick=async()=>{i.qty=Math.max(0,i.qty+Number(b.dataset.d));await put({...i});summary();showResult()});
+  $('#ed').onclick=()=>{editing={...i,orig:i.code};setTab('add')};
+  $('#rm').onclick=async()=>{if(confirmDel!==i.code){confirmDel=i.code;showResult();return}confirmDel=null;await del(i.code);shown=null;summary();showResult();toast('הפריט נמחק')};
+  drawBarcodes();
+}
+
+let addKind='item';
+const kindSwitch=e=>e.orig?'':`<div class="row" style="margin-bottom:12px">${[['item','פריט'],['shelf','מדף'],['box','ארגז']].map(([k,n])=>`<button class="btn ${addKind===k?'pri':''}" type="button" data-k="${k}">${n}</button>`).join('')}</div>`;
+const bindKind=()=>document.querySelectorAll('#app [data-k]').forEach(b=>b.onclick=()=>{addKind=b.dataset.k;renderForm()});
+function renderPlaceForm(){
+  const e=editing||{};const isBox=addKind==='box';
+  const shelves=places().filter(p=>p.kind==='shelf');
+  $('#app').innerHTML=`${kindSwitch(e)}<h2 style="margin:0 0 4px">${e.orig?'עריכת':'חדש:'} ${isBox?'ארגז':'מדף'}</h2>
+  <label for="p-name">שם / תיאור</label><input id="p-name" value="${esc(e.name)}" placeholder="${isBox?'למשל: ארגז כבלים':'למשל: מעבר 3 · מדף B · קומה 2'}">
+  <label for="p-code">ברקוד ${isBox?'הארגז':'המדף'}</label><div class="scanbox"><input id="p-code" dir="ltr" style="text-align:right" value="${esc(e.code)}" placeholder="ריק = ייווצר ברקוד חדש"><button class="btn" id="p-ccam" type="button">סרוק</button></div>
+  ${isBox?`<label for="p-sh">ברקוד המדף שהארגז עומד עליו (לא חובה)</label><div class="scanbox"><input id="p-sh" list="shl" dir="ltr" style="text-align:right" value="${esc(e.shelf)}"><button class="btn" id="p-scam" type="button">סרוק</button></div><datalist id="shl">${shelves.map(s=>`<option value="${esc(s.code)}">${esc(s.name)}</option>`).join('')}</datalist>`:''}
+  <video id="vid" playsinline muted hidden></video>
+  <div class="row" style="margin-top:16px"><button class="btn pri" id="p-save">שמור</button><button class="btn" id="cancel">ביטול</button></div>`;
+  bindKind();
+  $('#cancel').onclick=()=>setTab(shown?'scan':'list');
+  $('#p-ccam').onclick=()=>startCam(c=>{$('#p-code').value=clean(c)});
+  if(isBox)$('#p-scam').onclick=()=>startCam(c=>{$('#p-sh').value=clean(c)});
+  $('#p-save').onclick=async()=>{
+    const name=$('#p-name').value.trim();if(!name){toast('חסר שם');return}
+    const code=clean($('#p-code').value)||genCode();
+    if(code!==e.orig&&items[code]){toast('הברקוד כבר קיים: '+items[code].name);return}
+    const p={code,name,kind:addKind,cost:0,qty:0,loc:'',shelf:isBox?clean($('#p-sh').value):'',t:Date.now()};
+    if(e.orig&&e.orig!==code)await del(e.orig);
+    await put(p);shown={type:'place',code};editing=null;tab='scan';render();toast('נשמר');
+  };
+}
+function renderForm(){
+  if(editing&&editing.orig)addKind=editing.kind||'item';
+  if(addKind!=='item'){renderPlaceForm();return}
+  const e=editing||{};
+  const locs=[...new Set(list().map(i=>i.loc).filter(Boolean))];
+  $('#app').innerHTML=`${kindSwitch(e)}<h2 style="margin:0 0 4px">${e.orig?'עריכת פריט':'פריט חדש'}</h2>
+  <label for="f-name">שם הפריט</label><input id="f-name" value="${esc(e.name)}">
+  <label for="f-cost">עלות ליחידה (₪)</label><input id="f-cost" type="number" inputmode="decimal" min="0" step="0.01" value="${e.cost??''}">
+  <label for="f-qty">כמות</label><input id="f-qty" type="number" inputmode="numeric" min="0" value="${e.qty??1}">
+  <label for="f-loc">מיקום במחסן</label><input id="f-loc" list="locs" value="${esc(e.loc)}" placeholder="למשל: מעבר 3 · מדף B · קומה 2"><datalist id="locs">${locs.map(l=>`<option value="${esc(l)}">`).join('')}</datalist>
+  <label for="f-code">ברקוד הפריט</label><div class="scanbox"><input id="f-code" dir="ltr" style="text-align:right" value="${esc(e.code)}" placeholder="ריק = ייווצר ברקוד חדש"><button class="btn" id="f-ccam" type="button">סרוק</button></div>
+  <label for="f-lc">ברקוד המדף</label><div class="scanbox"><input id="f-lc" dir="ltr" style="text-align:right" value="${esc(e.locCode)}" placeholder="סרוק את המדבקה שעל המדף"><button class="btn" id="f-lcam" type="button">סרוק</button></div>
+  <label for="f-bx">ברקוד הארגז</label><div class="scanbox"><input id="f-bx" dir="ltr" style="text-align:right" value="${esc(e.boxCode)}" placeholder="סרוק את המדבקה שעל הארגז"><button class="btn" id="f-bcam" type="button">סרוק</button></div>
+  <video id="vid" playsinline muted hidden></video>
+  <div class="hint">סרוק את הפריט, ואז את המדף ואת הארגז. אם המדף כבר מוכר, המיקום ימולא לבד. בלי ברקוד על הפריט? נייצר מספר ותוכל להדפיס תווית.</div>
+  <div class="row" style="margin-top:16px"><button class="btn pri" id="save">שמור</button><button class="btn" id="cancel">ביטול</button></div>`;
+  $('#cancel').onclick=()=>setTab(shown?'scan':'list');
+  bindKind();
+  const lcFill=()=>{const c=clean($('#f-lc').value),p=items[c],nm=p&&p.kind==='shelf'?p.name:(list().find(i=>i.locCode===c&&i.loc)||{}).loc;if(nm&&!$('#f-loc').value.trim())$('#f-loc').value=nm};
+  $('#f-lc').onchange=lcFill;
+  $('#f-ccam').onclick=()=>startCam(c=>{$('#f-code').value=clean(c)});
+  $('#f-lcam').onclick=()=>startCam(c=>{$('#f-lc').value=clean(c);lcFill()});
+  $('#f-bcam').onclick=()=>startCam(c=>{$('#f-bx').value=clean(c);const b=items[clean(c)];if(b&&b.kind==='box'&&b.shelf&&!$('#f-lc').value.trim()){$('#f-lc').value=b.shelf;lcFill()}});
+  $('#save').onclick=async()=>{
+    const name=$('#f-name').value.trim();if(!name){toast('חסר שם פריט');return}
+    const code=clean($('#f-code').value)||genCode();
+    if(code!==e.orig&&items[code]){toast('הברקוד כבר קיים: '+items[code].name);return}
+    const it={code,name,cost:parseFloat($('#f-cost').value)||0,qty:parseInt($('#f-qty').value,10)||0,loc:$('#f-loc').value.trim(),locCode:clean($('#f-lc').value),boxCode:clean($('#f-bx').value),t:Date.now()};
+    if(e.orig&&e.orig!==code)await del(e.orig);
+    await put(it);shown={type:'one',code};editing=null;tab='scan';render();toast('נשמר');
+  };
+}
+
+async function startCam(cb=lookup){
+  if(!('BarcodeDetector' in window)){toast('הדפדפן לא תומך בסריקת מצלמה. הקלד ידנית או השתמש בסורק');return}
+  try{
+    stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'}});
+    const v=$('#vid');v.srcObject=stream;v.hidden=false;await v.play();
+    const det=new BarcodeDetector();
+    camTimer=setInterval(async()=>{try{const r=await det.detect(v);if(r.length){const c=r[0].rawValue;stopCam();cb(c)}}catch(e){}},350);
+  }catch(e){stopCam();toast('אין גישה למצלמה. אפשר להקליד את הברקוד')}
+}
+function stopCam(){clearInterval(camTimer);if(stream){stream.getTracks().forEach(t=>t.stop());stream=null}const v=$('#vid');if(v)v.hidden=true}
+
+function logout(expired){
+  stopCam();token=null;me=null;items={};shown=null;tab='scan';
+  try{localStorage.removeItem('wh-token')}catch(e){}
+  render();if(expired)toast('החיבור פג, התחבר שוב');
+}
+function renderLogin(){
+  $('#sum').textContent='';
+  $('#app').innerHTML=`<div class="card"><div class="loc"><small>כניסה למערכת</small><strong>תת מאלן אגף לוגיסטיקה</strong></div><div class="body">
+  <label for="l-u">שם משתמש</label><input id="l-u" dir="ltr" style="text-align:right" autocapitalize="none" autocomplete="username">
+  <label for="l-p">סיסמה</label><input id="l-p" type="password" dir="ltr" style="text-align:right" autocomplete="current-password">
+  <div class="row" style="margin-top:14px"><button class="btn pri" id="l-go">כניסה</button></div>
+  <p class="hint">משתמשים נוצרים רק על ידי המנהל.</p></div></div>`;
+  const go=async()=>{
+    try{
+      const d=await api('login',{method:'POST',body:JSON.stringify({name:$('#l-u').value,pass:$('#l-p').value})});
+      token=d.token;me=d.user;try{localStorage.setItem('wh-token',token)}catch(e){}
+      await refresh();tab='scan';render();
+    }catch(e){toast(e.message)}
+  };
+  $('#l-go').onclick=go;$('#l-p').onkeydown=e=>{if(e.key==='Enter')go()};
+}
+async function renderUsers(){
+  const a=$('#app');
+  try{
+    const d=await api('users');
+    if(tab!=='users')return;
+    a.innerHTML=`<h2 style="margin:0 0 6px">עובדים עם גישה</h2>`+
+    (d.users.length?d.users.map(u=>`<div class="item" style="cursor:default;align-items:center"><b>${esc(u.name)}</b><button class="btn bad" data-u="${esc(u.name)}">${confirmDel===u.name?'לחץ שוב למחיקה':'מחיקה'}</button></div>`).join(''):'<div class="empty">עוד לא הוספת עובדים.</div>')+
+    `<h2 style="margin:22px 0 0">עובד חדש</h2>
+    <label for="u-name">שם משתמש</label><input id="u-name" dir="ltr" style="text-align:right" autocapitalize="none">
+    <label for="u-pass">סיסמה (לפחות 6 תווים)</label><input id="u-pass" dir="ltr" style="text-align:right">
+    <div class="row" style="margin-top:14px"><button class="btn pri" id="u-add">צור משתמש</button></div>
+    <p class="hint">מסור לעובד את שם המשתמש והסיסמה. הוא יוכל לסרוק, להוסיף ולערוך פריטים, אבל לא לנהל משתמשים.</p>`;
+    a.querySelectorAll('[data-u]').forEach(b=>b.onclick=async()=>{
+      if(confirmDel!==b.dataset.u){confirmDel=b.dataset.u;renderUsers();return}
+      confirmDel=null;
+      try{await api('users/'+encodeURIComponent(b.dataset.u),{method:'DELETE'});toast('המשתמש נמחק')}catch(e){toast(e.message)}
+      renderUsers();
+    });
+    $('#u-add').onclick=async()=>{
+      const n=$('#u-name').value.trim().toLowerCase();
+      try{await api('users',{method:'POST',body:JSON.stringify({name:n,pass:$('#u-pass').value})});toast('נוצר המשתמש: '+n);renderUsers()}catch(e){toast(e.message)}
+    };
+  }catch(e){a.innerHTML='<div class="empty">'+esc(e.message)+'</div>'}
+}
+(async()=>{
+  try{token=localStorage.getItem('wh-token')}catch(e){}
+  if(token){try{const d=await api('me');me=d.user;await refresh()}catch(e){me=null}}
+  render();
+  setInterval(async()=>{
+    if(!me||document.hidden||tab==='add'||tab==='users')return;
+    try{await refresh();if(tab==='list'||tab==='labels')render();else{summary();showResult()}}catch(e){}
+  },20000);
+})();
+</script>
+<style>
+:root{--bg:#e6e3dc;--card:#f7f5f0;--ink:#1c2a33;--mute:#5d6a72;--line:#c9c5bb;--sig:#f2b705;--sigink:#1c1500;--ok:#1f6b45;--bad:#a3261c;--white:#fff;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#161d22;--card:#212b32;--ink:#eceae4;--mute:#9aa7af;--line:#35434c;--ok:#5fcf93;--bad:#ff8a7e}}
+:root[data-theme="dark"]{--bg:#161d22;--card:#212b32;--ink:#eceae4;--mute:#9aa7af;--line:#35434c;--ok:#5fcf93;--bad:#ff8a7e}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.5 Heebo,system-ui,sans-serif}
+main{max-width:640px;margin:0 auto;padding:16px 14px 80px}
+header{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin-bottom:12px}
+h1{font-size:22px;font-weight:800;margin:0}
+.sum{color:var(--mute);font-size:14px}
+nav{display:flex;gap:4px;border-bottom:2px solid var(--ink);margin-bottom:16px}
+nav button{flex:1;padding:10px 4px;background:none;border:0;border-bottom:4px solid transparent;margin-bottom:-2px;font:600 15px Heebo,sans-serif;color:var(--mute);cursor:pointer}
+nav button[aria-selected=true]{color:var(--ink);border-bottom-color:var(--sig)}
+button,input{font-family:inherit}
+input{width:100%;padding:12px;font-size:17px;border:2px solid var(--line);background:var(--card);color:var(--ink);border-radius:4px}
+input:focus-visible,button:focus-visible{outline:3px solid var(--sig);outline-offset:2px}
+.btn{padding:11px 16px;font:600 15px Heebo,sans-serif;border:2px solid var(--ink);background:var(--card);color:var(--ink);border-radius:4px;cursor:pointer}
+.btn.pri{background:var(--sig);color:var(--sigink);border-color:var(--sig)}
+.btn.bad{color:var(--bad);border-color:var(--bad)}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+.scanbox{display:flex;gap:8px}
+.scanbox input{flex:1}
+video{width:100%;max-height:260px;margin-top:10px;background:#000;border-radius:4px;object-fit:cover}
+.card{background:var(--card);border:2px solid var(--ink);border-radius:4px;margin-top:16px;overflow:hidden}
+.loc{background:var(--sig);color:var(--sigink);padding:14px 16px}
+.loc small{display:block;font-weight:600;font-size:14px}
+.loc strong{display:block;font-size:30px;line-height:1.2;font-weight:800;word-break:break-word}
+.loc.none{background:var(--line);color:var(--mute)}
+.body{padding:14px 16px}
+.body h2{margin:0 0 10px;font-size:24px;font-weight:800}
+dl{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:0 0 14px}
+dt{font-size:13px;color:var(--mute)}
+dd{margin:0;font-size:22px;font-weight:600}
+.qty{display:flex;align-items:center;gap:10px}
+.qty button{width:40px;height:40px;font-size:22px;padding:0}
+.bcbox{background:var(--white);padding:10px;border-radius:4px;text-align:center;margin-bottom:14px;direction:ltr}
+.bcbox svg{max-width:100%;height:auto}
+.item{display:flex;justify-content:space-between;gap:10px;width:100%;text-align:right;padding:12px 4px;border:0;border-bottom:1px solid var(--line);background:none;color:var(--ink);font:inherit;cursor:pointer}
+.item b{display:block}.item span{color:var(--mute);font-size:14px}
+.item .l{text-align:left;white-space:nowrap}
+label{display:block;font-weight:600;font-size:14px;margin:12px 0 4px}
+.hint{color:var(--mute);font-size:13px;margin-top:4px}
+.empty{padding:30px 10px;text-align:center;color:var(--mute)}
+.labels{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px;margin-top:12px}
+.lab{background:var(--white);color:#111;border:1px solid #999;padding:8px;text-align:center;break-inside:avoid;direction:rtl}
+.lab svg{max-width:100%;height:auto;direction:ltr}
+.lab b{display:block;font-size:14px}.lab span{font-size:13px}
+#toast{position:fixed;inset-inline:14px;bottom:calc(16px + env(safe-area-inset-bottom,0px));background:var(--ink);color:var(--bg);padding:12px 14px;border-radius:4px;text-align:center;font-weight:600;display:none;z-index:5}
+@media print{header,nav,.noprint,#toast{display:none!important}body{background:#fff}.card,.lab{border-color:#999}}
+</style>
+</head>
+<body>
+<main>
+<header><h1>תת מאלן אגף לוגיסטיקה</h1><div class="sum" id="sum"></div></header>
+<div class="sum noprint" id="who" style="margin:-6px 0 10px"></div>
+<nav>
+<button data-t="scan">סריקה</button><button data-t="list">מלאי</button><button data-t="add">הוספה</button><button data-t="labels">תוויות</button><button data-t="users" id="navusers" hidden>משתמשים</button>
+</nav>
+<div id="app"></div>
+</main>
+<div id="toast" role="status"></div>
+<script>
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const LS='warehouse-items-v1';
+let me=null,token=null,items={},db=null,tab='scan',shown=null,editing=null,confirmDel=null,stream=null,camTimer=null,filter='';
+const money=n=>'₪'+(Number(n)||0).toLocaleString('he-IL',{maximumFractionDigits:2});
+const clean=s=>String(s||'').trim().replace(/[\/\s]+/g,'-');
+function toast(m){const t=$('#toast');t.textContent=m;t.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>t.style.display='none',2600)}
+async function api(path,opt={}){
+  const r=await fetch('/api/'+path,{...opt,headers:{'content-type':'application/json',...(token?{authorization:'Bearer '+token}:{})}});
+  const d=await r.json().catch(()=>({}));
+  if(r.status===401&&path!=='login'){logout(true);throw new Error('החיבור פג, התחבר שוב')}
+  if(!r.ok)throw new Error(d.error||'שגיאה');
+  return d;
+}
+async function refresh(){const d=await api('items');items={};d.items.forEach(i=>items[i.code]=i)}
+async function put(it){items[it.code]=it;try{await api('items',{method:'POST',body:JSON.stringify(it)})}catch(e){toast(e.message);await refresh().catch(()=>{})}}
+async function del(c){delete items[c];try{await api('items/'+encodeURIComponent(c),{method:'DELETE'})}catch(e){toast(e.message);await refresh().catch(()=>{})}}
+function genCode(){let c;do{c=String(Math.floor(1e7+Math.random()*9e7))}while(items[c]);return c}
+const list=()=>Object.values(items).sort((a,b)=>a.name.localeCompare(b.name,'he'));
+
+function drawBarcodes(){
+  document.querySelectorAll('svg[data-bc]').forEach(s=>{
+    try{JsBarcode(s,s.dataset.bc,{format:'CODE128',displayValue:true,height:s.dataset.h||55,margin:0,fontSize:14,background:'transparent',lineColor:'#111'})}catch(e){s.replaceWith(document.createTextNode(s.dataset.bc))}
+  });
+}
+function summary(){
+  const l=list(),v=l.reduce((a,i)=>a+i.cost*i.qty,0);
+  $('#sum').textContent=l.length?l.length+' פריטים · שווי '+money(v):'';
+}
+function setTab(t){stopCam();tab=t;confirmDel=null;if(t!=='add')editing=null;render()}
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>setTab(b.dataset.t));
+
+function render(){
+  document.querySelector('nav').style.display=me?'flex':'none';
+  $('#navusers').hidden=!(me&&me.role==='manager');
+  $('#who').innerHTML=me?`מחובר: <b>${esc(me.name)}</b> · <button class="btn" id="out" style="padding:2px 10px;font-size:13px">יציאה</button>`:'';
+  if(me)$('#out').onclick=()=>logout();
+  if(!me){renderLogin();return}
+  document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-selected',b.dataset.t===tab));
+  summary();
+  const a=$('#app');
+  if(tab==='scan'){
+    a.innerHTML=`<div class="scanbox"><input id="q" placeholder="סרוק או הקלד ברקוד / שם פריט" autocomplete="off" enterkeyhint="search"><button class="btn pri" id="go">חפש</button></div>
+    <div class="row" style="margin-top:8px"><button class="btn" id="cam">סריקה במצלמה</button></div><video id="vid" playsinline muted hidden></video><div id="res"></div>
+    <p class="hint">יש לך סורק ברקוד? הוא מקליד את המספר לבד – פשוט לחץ על השדה וסרוק.</p>`;
+    $('#go').onclick=()=>lookup($('#q').value);
+    $('#q').onkeydown=e=>{if(e.key==='Enter')lookup(e.target.value)};
+    $('#cam').onclick=startCam;
+    showResult();
+    if(!shown)$('#q').focus();
+  }else if(tab==='list'){
+    const l=list().filter(i=>!filter||(i.name+i.code+i.loc).toLowerCase().includes(filter.toLowerCase()));
+    a.innerHTML=`<input id="flt" placeholder="סינון לפי שם, ברקוד או מיקום" value="${esc(filter)}">`+
+    (l.length?l.map(i=>`<button class="item" data-c="${esc(i.code)}"><div><b>${esc(i.name)}</b><span>${esc(i.loc||'ללא מיקום')}</span></div><div class="l"><b>${money(i.cost)}</b><span>כמות ${i.qty}</span></div></button>`).join(''):`<div class="empty">${Object.keys(items).length?'אין תוצאות':'המחסן ריק. הוסף את הפריט הראשון בלשונית "הוספה".'}</div>`);
+    $('#flt').oninput=e=>{filter=e.target.value;const p=e.target.selectionStart;render();const f=$('#flt');f.focus();f.setSelectionRange(p,p)};
+    a.querySelectorAll('.item').forEach(b=>b.onclick=()=>{shown={type:'one',code:b.dataset.c};setTab('scan')});
+  }else if(tab==='add'){renderForm()}else if(tab==='users'){renderUsers()}
+  else{
+    const l=list();
+    a.innerHTML=l.length?`<p class="hint noprint">להדפסה: תפריט הארטיפקט ← Export ← PDF, ואז הדפס והדבק על המדפים והפריטים.</p><div class="labels">`+l.map(i=>`<div class="lab"><b>${esc(i.name)}</b><svg data-bc="${esc(i.code)}" data-h="45"></svg><span>${esc(i.loc||'')}</span></div>`).join('')+'</div>':'<div class="empty">אין עדיין פריטים להדפסת תוויות.</div>';
+  }
+  drawBarcodes();
+}
+
+function lookup(raw){
+  const q=String(raw||'').trim();if(!q)return;
+  const code=clean(q);
+  if(items[code]){shown={type:'one',code}}
+  else{
+    const m=list().filter(i=>i.name.toLowerCase().includes(q.toLowerCase())||i.code.includes(code));
+    shown=m.length===1?{type:'one',code:m[0].code}:m.length?{type:'many',list:m.map(i=>i.code)}:{type:'none',q:code};
+  }
+  confirmDel=null;showResult();
+  if(shown.type==='one'){const q2=$('#q');if(q2){q2.value='';}}
+}
+function showResult(){
+  const r=$('#res');if(!r)return;
+  if(!shown){r.innerHTML='';return}
+  if(shown.type==='none'){
+    r.innerHTML=`<div class="card"><div class="loc none"><small>לא נמצא</small><strong dir="ltr" style="text-align:right">${esc(shown.q)}</strong></div><div class="body"><p style="margin-top:0">הברקוד הזה עוד לא רשום במחסן.</p><button class="btn pri" id="addnew">הוסף פריט עם הברקוד הזה</button></div></div>`;
+    $('#addnew').onclick=()=>{editing={code:shown.q,isNew:true};setTab('add')};
+    return;
+  }
+  if(shown.type==='many'){
+    r.innerHTML='<div class="card"><div class="body">'+shown.list.filter(c=>items[c]).map(c=>`<button class="item" data-c="${esc(c)}"><div><b>${esc(items[c].name)}</b><span>${esc(items[c].loc||'ללא מיקום')}</span></div></button>`).join('')+'</div></div>';
+    r.querySelectorAll('.item').forEach(b=>b.onclick=()=>{shown={type:'one',code:b.dataset.c};showResult()});
+    return;
+  }
+  const i=items[shown.code];
+  if(!i){shown=null;r.innerHTML='';return}
+  r.innerHTML=`<article class="card"><div class="loc"><small>איפה זה אמור להיות</small><strong>${esc(i.loc||'לא הוגדר מיקום')}</strong></div>
+  <div class="body"><h2>${esc(i.name)}</h2>
+  <dl><div><dt>עלות ליחידה</dt><dd>${money(i.cost)}</dd></div><div><dt>כמות במלאי</dt><dd class="qty"><button class="btn" data-d="1" aria-label="הוסף יחידה">+</button><span>${i.qty}</span><button class="btn" data-d="-1" aria-label="הורד יחידה">−</button></dd></div></dl>
+  <div class="bcbox"><svg data-bc="${esc(i.code)}"></svg></div>
+  <div class="row"><button class="btn" id="ed">עריכה</button><button class="btn bad" id="rm">${confirmDel===i.code?'לחץ שוב למחיקה':'מחיקה'}</button></div></div></article>`;
+  r.querySelectorAll('[data-d]').forEach(b=>b.onclick=async()=>{i.qty=Math.max(0,i.qty+Number(b.dataset.d));await put({...i});summary();showResult()});
+  $('#ed').onclick=()=>{editing={...i,orig:i.code};setTab('add')};
+  $('#rm').onclick=async()=>{if(confirmDel!==i.code){confirmDel=i.code;showResult();return}confirmDel=null;await del(i.code);shown=null;summary();showResult();toast('הפריט נמחק')};
+  drawBarcodes();
+}
+
+function renderForm(){
+  const e=editing||{};
+  const locs=[...new Set(list().map(i=>i.loc).filter(Boolean))];
+  $('#app').innerHTML=`<h2 style="margin:0 0 4px">${e.orig?'עריכת פריט':'פריט חדש'}</h2>
+  <label for="f-name">שם הפריט</label><input id="f-name" value="${esc(e.name)}">
+  <label for="f-cost">עלות ליחידה (₪)</label><input id="f-cost" type="number" inputmode="decimal" min="0" step="0.01" value="${e.cost??''}">
+  <label for="f-qty">כמות</label><input id="f-qty" type="number" inputmode="numeric" min="0" value="${e.qty??1}">
+  <label for="f-loc">מיקום במחסן</label><input id="f-loc" list="locs" value="${esc(e.loc)}" placeholder="למשל: מעבר 3 · מדף B · קומה 2"><datalist id="locs">${locs.map(l=>`<option value="${esc(l)}">`).join('')}</datalist>
+  <label for="f-code">ברקוד</label><input id="f-code" dir="ltr" style="text-align:right" value="${esc(e.code)}" placeholder="ריק = ייווצר ברקוד חדש"><div class="hint">יש כבר מדבקת ברקוד על המוצר? סרוק אותה לכאן. אחרת נייצר מספר ותוכל להדפיס תווית.</div>
+  <div class="row" style="margin-top:16px"><button class="btn pri" id="save">שמור</button><button class="btn" id="cancel">ביטול</button></div>`;
+  $('#cancel').onclick=()=>setTab(shown?'scan':'list');
+  $('#save').onclick=async()=>{
+    const name=$('#f-name').value.trim();if(!name){toast('חסר שם פריט');return}
+    const code=clean($('#f-code').value)||genCode();
+    if(code!==e.orig&&items[code]){toast('הברקוד כבר קיים: '+items[code].name);return}
+    const it={code,name,cost:parseFloat($('#f-cost').value)||0,qty:parseInt($('#f-qty').value,10)||0,loc:$('#f-loc').value.trim(),t:Date.now()};
+    if(e.orig&&e.orig!==code)await del(e.orig);
+    await put(it);shown={type:'one',code};editing=null;tab='scan';render();toast('נשמר');
+  };
+}
+
+async function startCam(){
+  if(!('BarcodeDetector' in window)){toast('הדפדפן לא תומך בסריקת מצלמה. הקלד ידנית או השתמש בסורק');return}
+  try{
+    stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'}});
+    const v=$('#vid');v.srcObject=stream;v.hidden=false;await v.play();
+    const det=new BarcodeDetector();
+    camTimer=setInterval(async()=>{try{const r=await det.detect(v);if(r.length){const c=r[0].rawValue;stopCam();lookup(c)}}catch(e){}},350);
+  }catch(e){stopCam();toast('אין גישה למצלמה. אפשר להקליד את הברקוד')}
+}
+function stopCam(){clearInterval(camTimer);if(stream){stream.getTracks().forEach(t=>t.stop());stream=null}const v=$('#vid');if(v)v.hidden=true}
+
+loadLocal();render();
+(async()=>{
+  try{
+    const d=await window.claude?.use('db');if(!d)return;
+    db=d;let first=true;
+    d.collection('items').onSnapshot(s=>{
+      if(first&&s.metadata&&s.metadata.fromCache)return;
+      const m={};s.docs.forEach(x=>{const v=x.data();if(v&&v.code)m[v.code]={...v}});
+      if(first){first=false;for(const c in items)if(!m[c]){m[c]=items[c];d.doc('items/'+c).set(items[c]).catch(()=>{})}}
+      items=m;saveLocal();
+      if(tab==='list'||tab==='labels')render();else{summary();showResult()}
+    });
+  }catch(e){}
+})();
+</script>
+</body>
+</html>
